@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+.DS_Store
+cache/*
+models/*
+bin/*
+media/*
+nhap_vao/*
+xuat_ra/*
+du_an/*
+thu_vien/nhac/*
+thu_vien/sfx/*
+thu_vien/index.json
+phong_cach/*
+!**/.gitkeep
+!**/HAY_DOC.txt
+!phong_cach/ten_phong_cach.json

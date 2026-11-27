@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CỖ MÁY EDIT THUỶ LÊ</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div id="app">
+  <nav id="dock">
+    <div class="dock-logo" title="CỖ MÁY EDIT THUỶ LÊ"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M7 22V10l9 7 9-7v12" fill="none" stroke="#1a1200" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div id="lib-rail"></div>
+    <button id="btnMagic" class="dock-magic" title="Phép màu: cắt khoảng lặng, tạo phụ đề, tự hạ nhạc"><span class="ri">✦</span><span class="rl">Phép màu</span></button>
+    <div id="magicMenu" hidden>
+      <div class="mm-title">PHÉP MÀU</div>
+      <button data-go="btnSilence"><b>Cắt khoảng lặng</b><small>Bỏ khoảng im lặng và ừm, ờ</small></button>
+      <button data-go="btnSubs"><b>Tạo phụ đề</b><small>Chép lời tiếng Việt bằng Whisper</small></button>
+      <button data-go="btnDuck"><b>Tự hạ nhạc khi nói</b><small>Nhạc nhỏ lại khi có người nói</small></button>
+    </div>
+  </nav>
+  <div id="shell">
+  <header id="topbar">
+    <div class="brand"><div class="brand-name"><span>CỖ MÁY EDIT</span> <b>THUỶ LÊ</b></div></div>
+    <div class="proj">
+      <input id="projName" type="text" spellcheck="false" title="Tên dự án" value="Dự án mới">
+      <span id="saveState" class="save-state"></span>
+    </div>
+    <div class="tb-actions">
+      <button id="btnUndo" class="tb-btn" title="Hoàn tác (Ctrl/⌘+Z)"><span class="ico" data-i="undo"></span><span class="tb-t">Hoàn tác</span></button>
+      <button id="btnRedo" class="tb-btn" title="Làm lại (Ctrl/⌘+Shift+Z)"><span class="ico" data-i="redo"></span><span class="tb-t">Làm lại</span></button>
+      <span class="vsep"></span>
+      <button id="btnNew" class="tb-btn" title="Dự án mới"><span class="ico" data-i="plus"></span>Mới</button>
+      <button id="btnOpen" class="tb-btn" title="Mở dự án (.timeline.json)"><span class="ico" data-i="folder"></span>Mở</button>
+      <button id="btnSave" class="tb-btn" title="Lưu dự án (Ctrl/⌘+S)"><span class="ico" data-i="save"></span>Lưu</button>
+      <button id="btnExport" class="tb-btn gold" title="Xuất video MP4"><span class="ico" data-i="export"></span>Xuất video</button>
+    </div>
+  </header>
+
+  <main id="workspace" data-left="lib">
+    <div id="left-tabs">
+      <button class="ltab on" data-left="lib" title="Thư viện: nhập file, chữ, nhạc, hiệu ứng…">Thư viện</button>
+      <button class="ltab" data-left="insp" title="Thuộc tính của đoạn đang chọn"><span id="ltabInspTxt">Thuộc tính</span></button>
+    </div>
+    <aside id="lib-panel">
+      <div class="card-title" id="libTitle">THƯ VIỆN</div>
+      <div id="lib-body"></div>
+    </aside>
+
+    <section id="preview">
+      <button id="btnMaxClose" title="Thu nhỏ khung xem trước (Esc hoặc F)">✕ Thu nhỏ</button>
+      <div id="stage">
+        <div id="canvasWrap">
+          <canvas id="cv"></canvas>
+          <canvas id="ovl"></canvas>
+          <div id="stage-empty">Kéo video vào đây hoặc bấm <b>Nhập file</b> bên trái</div>
+        </div>
+        <div id="welcome">
+          <div class="wl-head"><b>Cỗ máy edit đã sẵn sàng</b><span>Làm video dọc 9:16 nhanh, sửa tay được từng chữ, từng đoạn</span><div id="wlChips" class="wl-chips"></div></div>
+          <div id="wlDrop" class="wl-drop" tabindex="0" role="button" title="Bấm để chọn video, hoặc kéo thả vào đây">
+            <div class="up">⬆</div><b>Kéo video vào đây</b><small>hoặc bấm để chọn video từ máy</small>
+            <div class="fmt"><span>MP4</span><span>MOV</span><span>MP3</span><span>PNG</span></div>
+          </div>
+          <input id="wlFile" type="file" multiple accept="video/*,image/*,audio/*,.mkv,.mov,.avi,.mts,.m2ts,.flac,.opus" style="display:none">
+        </div>
+      </div>
+      <div id="transport">
+        <div class="t-time"><span id="timeCur">00:00:00</span><span class="slash">/</span><span id="timeTotal">00:00:00</span></div>
+        <div class="t-center">
+          <button id="btnStart" class="t-btn" title="Về đầu (Home)">⏮</button>
+          <button id="btnPlay" class="t-btn play" title="Phát / Dừng (Space)"></button>
+          <button id="btnEnd" class="t-btn" title="Tới cuối (End)">⏭</button>
+        </div>
+        <div class="t-right">
+          <button id="btnMute" class="t-btn small" title="Tắt/bật tiếng xem trước"></button>
+          <button id="btnMax" class="t-btn small" title="Phóng to khung xem trước (F)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+          <div class="seg" id="aspectSeg" title="Tỉ lệ khung hình">
+            <button class="segb" data-aspect="9:16">9:16</button>
+            <button class="segb" data-aspect="16:9">16:9</button>
+            <button class="segb" data-aspect="1:1">1:1</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside id="inspector">
+      <div class="panel-title">Thuộc tính</div>
+      <div id="inspector-body"></div>
+    </aside>
+  </main>
+
+  <div id="hsplit" title="Kéo để đổi chiều cao timeline"></div>
+
+  <section id="timeline">
+    <div id="tl-toolbar">
+      <div class="tg">
+        <button id="btnSplit" class="tl-btn" title="Tách tại kim phát (S)"><span class="ico" data-i="scissors"></span>Tách</button>
+        <button id="btnDelete" class="tl-btn" title="Xoá và dồn khoảng trống (Delete)"><span class="ico" data-i="trash"></span>Xoá</button>
+        <button id="btnDup" class="tl-btn" title="Nhân bản (Ctrl/⌘+D)"><span class="ico" data-i="dup"></span>Nhân bản</button>
+        <button id="btnSnap" class="tl-btn toggle on" title="Hút dính vào mép đoạn khác / kim phát"><span class="ico" data-i="magnet"></span>Hút dính</button>
+      </div>
+      <div class="tg auto">
+        <span class="tg-label">✦ Phép màu</span>
+        <button id="btnSilence" class="tl-btn accent-teal" title="Bỏ khoảng im lặng và ừm, ờ"><span class="ico" data-i="wand"></span>Cắt khoảng lặng</button>
+        <button id="btnSubs" class="tl-btn accent-orange" title="Chép lời tiếng Việt bằng Whisper"><span class="ico" data-i="mic"></span>Tạo phụ đề</button>
+        <button id="btnDuck" class="tl-btn accent-green toggle" title="Nhạc tự nhỏ lại khi có người nói"><span class="ico" data-i="vol"></span>Tự hạ nhạc khi nói</button>
+      </div>
+      <div class="tg right">
+        <button id="btnZoomOut" class="tl-btn sq" title="Thu nhỏ timeline"><span class="ico" data-i="zoomout"></span></button>
+        <input id="zoomRange" type="range" min="0" max="100" step="0.5" value="40" title="Phóng to / thu nhỏ timeline (Ctrl + cuộn)">
+        <button id="btnZoomIn" class="tl-btn sq" title="Phóng to timeline"><span class="ico" data-i="zoomin"></span></button>
+        <button id="btnFit" class="tl-btn sq" title="Vừa khung"><span class="ico" data-i="fit"></span></button>
+      </div>
+    </div>
+    <div id="tl-scroll"><div id="tl-inner"></div></div>
+    <div id="tl-hint">⬇ Kéo video từ thư viện xuống đây để bắt đầu edit</div>
+  </section>
+  </div>
+</div>
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>
