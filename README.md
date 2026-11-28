@@ -7,7 +7,7 @@ Chạy được trên **Windows, Mac và Linux**. Video của bạn ở lại tr
 1. Mở **Claude Code** hoặc **Codex bản cài trên máy** (phải là công cụ có quyền chạy lệnh trên máy bạn, KHÔNG phải khung chat trên web) trong một thư mục trống.
 2. Dán đúng câu này:
 
-   > Tải cỗ máy edit video từ https://github.com/<TÊN-TÀI-KHOẢN>/co-may-edit-thuy-le về thư mục hiện tại bằng git clone (hoặc tải file zip của kho nếu máy chưa có git). Vào thư mục vừa tải, đọc AGENTS.md rồi làm theo để cài cỗ máy và mở cho tôi.
+   > Tải cỗ máy edit video từ https://github.com/thuyle5092-tech/co-may-edit-thuy-le về thư mục hiện tại bằng git clone (hoặc tải file zip của kho nếu máy chưa có git). Vào thư mục vừa tải, đọc AGENTS.md rồi làm theo để cài cỗ máy và mở cho tôi.
 
 3. AI sẽ **tự kiểm tra máy bạn thiếu gì**, nói cho bạn biết cần tải bao nhiêu và hỏi bạn có đồng ý không. Bạn trả lời "đồng ý" là nó tự cài và mở cỗ máy.
 4. Lần sau chỉ cần bấm đúp `Mo-Co-May-Edit.bat` (Windows) hoặc `Mo-Co-May-Edit.command` (Mac), hoặc bảo AI "mở cỗ máy edit".
