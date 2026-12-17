@@ -362,3 +362,42 @@ body.is-empty #transport { opacity: .5; pointer-events: none; }
 body.is-empty #tl-hint { display: block; }
 
 .media-grid .empty { grid-column: 1 / -1; }
+
+/* =====================================================================
+   BỐ CỤC "XEM TRƯỚC CAO" (2026-11-28, Thuỷ duyệt qua ảnh giả lập)
+   Khung xem trước là cột cao bên phải (cao hết cỡ, to gấp đôi trước);
+   thư viện + thuộc tính nằm cạnh nhau ở trên trái; timeline ở dưới trái.
+   ===================================================================== */
+:root { --lib-w: clamp(300px, 24vw, 390px); --pv-w: calc((100vh - 182px) * .5625 + 118px); }
+body[data-asp="16x9"] { --pv-w: clamp(520px, 36vw, 720px); }
+body[data-asp="1x1"] { --pv-w: clamp(520px, 36vw, 700px); }
+#shell { grid-template-columns: var(--lib-w) minmax(0, 1fr) var(--pv-w); column-gap: 12px; }
+#topbar { grid-column: 1 / -1; grid-row: 1; }
+#workspace { display: contents; }
+#lib-panel { grid-column: 1; grid-row: 2; }
+#inspector { grid-column: 2; grid-row: 2; }
+#preview { grid-column: 3; grid-row: 2 / span 3; }
+#hsplit { grid-column: 1 / 3; grid-row: 3; }
+#timeline { grid-column: 1 / 3; grid-row: 4; }
+#preview.max { grid-column: auto; grid-row: auto; padding-left: 0; }
+#preview:not(.max) { padding-left: 82px; }
+#transport { margin-bottom: 16px; }
+#aspectSeg { right: 14px; }
+@media (max-width: 1250px) { :root { --lib-w: 270px; } }
+#tl-toolbar { flex-wrap: wrap; row-gap: 6px; }
+
+/* công cụ cạnh khung xem trước */
+#pv-tools { position: absolute; left: 12px; top: 14px; width: 62px; z-index: 6; display: flex; flex-direction: column; gap: 8px; }
+#preview.max #pv-tools { display: none; }
+.pv-tool { width: 62px; padding: 9px 0 7px; border-radius: 15px; background: var(--panel2); border: 1px solid var(--line); color: var(--dim); display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.pv-tool .pi { font-size: 19px; line-height: 1; font-weight: 800; }
+.pv-tool .pl { font-size: 10px; font-weight: 700; line-height: 1.15; text-align: center; padding: 0 3px; }
+.pv-tool:hover { color: var(--text); background: var(--panel3); }
+.pv-tool.on { color: var(--gold); border-color: rgba(255, 199, 44, .55); background: rgba(255, 199, 44, .1); }
+
+/* ô "Vị trí nhanh" trong thuộc tính */
+.pos-quick { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
+.pos-quick button { flex: 1 1 auto; min-width: 64px; padding: 7px 8px; border-radius: 11px; background: var(--panel3); border: 1px solid var(--line); color: var(--text); font-size: 11.5px; font-weight: 700; }
+.pos-quick button:hover { border-color: var(--gold); color: var(--gold); }
+.pos-quick button small { display: block; color: var(--mute); font-weight: 600; font-size: 10px; }
+.pos-read { color: var(--dim); font-size: 11.5px; margin: 0 0 8px; } .pos-read b { color: var(--gold); font-variant-numeric: tabular-nums; }

@@ -1,7 +1,7 @@
 // Bảng thuộc tính bên phải
 import { S, on, emit, selectedClips, getMedia, mutate, select } from './state.js';
 import { patchClips, setSpeed, splitClips, deleteClips, duplicateClips, applyTransition } from './edit.js';
-import { ASPECTS, FILTERS, ANIMS_IN, ANIMS_OUT, TRANSITIONS, TRACK_BY_ID, prevAdjacent, SUB_STYLE, TEXT_DEFAULT } from './plan.js';
+import { dims, ASPECTS, FILTERS, ANIMS_IN, ANIMS_OUT, TRANSITIONS, TRACK_BY_ID, prevAdjacent, SUB_STYLE, TEXT_DEFAULT } from './plan.js';
 import { FONT_TABLE } from './textlayout.js';
 import { $, el, clamp, icon, toast, fmtTime } from './util.js';
 import * as Player from './player.js';
@@ -79,6 +79,7 @@ function build() {
   if (kind === 'text') root.append(textSections(c));
   if (visual) {
     root.append(section('Vị trí · Kích thước · Xoay',
+      posQuick(),
       num('Vị trí X', { get: c => c.x, set: (v, k) => P({ x: v }, 'x'), min: -150, max: 150, step: 0.5, unit: '%', digits: 1 }),
       num('Vị trí Y', { get: c => c.y, set: (v) => P({ y: v }, 'y'), min: -150, max: 150, step: 0.5, unit: '%', digits: 1 }),
       num('Kích thước', { get: c => c.scale, set: (v) => P({ scale: v }, 'scale'), min: 5, max: 400, step: 1, unit: '%' }),
@@ -126,6 +127,15 @@ function build() {
     }
   }
   sync();
+}
+
+// vị trí nhanh: y tính theo khung dọc 1080×1920 (các mốc của phong cách), tự đổi ra % cho mọi khung
+const POS_PRESETS = [['Hook', 325, 'y 325'], ['Trên đầu', 480, 'y 480'], ['Giữa', 960, 'y 960'], ['Đồ hoạ', 1250, 'y 1250'], ['Phụ đề', 1370, 'y 1370']];
+function posQuick() {
+  const read = el('div', { class: 'pos-read' });
+  reg({ upd: (c) => { const { w } = dims(S.project.aspect); read.replaceChildren('Đang ở: ', el('b', {}, `x ${Math.round(c.x / 100 * w)}`), ' · ', el('b', {}, `y ${Math.round((c.y / 100 + 0.5) * 1920)}`), ' (px khung 1080×1920)'); } });
+  const btns = el('div', { class: 'pos-quick' }, POS_PRESETS.map(([n, y, hint]) => el('button', { title: `Đặt tâm đoạn ở ${hint}`, onclick: () => P({ x: 0, y: +((y / 1920 - 0.5) * 100).toFixed(2) }) }, n, el('small', {}, hint))));
+  return el('div', {}, btns, read);
 }
 
 function textSections(c) {

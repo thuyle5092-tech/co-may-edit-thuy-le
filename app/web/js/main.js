@@ -1,7 +1,7 @@
 // Khởi động & nối các phần của giao diện
 import { S, on, emit, blankProject, setProject, mutate, undo, redo, saveProject, openProject, openProjectData, startAutosave, serializeForSave, selectedClips, select, setPlayhead } from './state.js';
 import { loadFonts } from './textlayout.js';
-import { initPlayer, play, pause, toggle, seek, setMuted, isMuted, invalidate } from './player.js';
+import { initPlayer, play, pause, toggle, seek, setMuted, isMuted, invalidate, setRulers, getRulers, redraw } from './player.js';
 import { initTimeline, fitZoom, setZoom, scrollToTime } from './timeline.js';
 import { initInspector } from './inspector.js';
 import { initLibrary, importFiles, showTab } from './library.js';
@@ -54,6 +54,15 @@ function toggleMax(force) {
   const pv = $('#preview'); const on_ = force === undefined ? !pv.classList.contains('max') : !!force;
   pv.classList.toggle('max', on_); invalidate();
 }
+// ---- công cụ bên khung xem trước (nhớ lựa chọn trong trình duyệt)
+function lsGet(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch { } }
+function setRulersUi(on_) { setRulers(on_); lsSet('cme.rulers', on_ ? '1' : '0'); $('#btnRulers').classList.toggle('on', on_); }
+function wirePvTools() {
+  $('#btnRulers').onclick = () => setRulersUi(!getRulers());
+  $('#btnPvFull').onclick = () => toggleMax();
+  setRulersUi(lsGet('cme.rulers', '1') === '1');
+}
 function updateAll() { updateMeta(); updateTime(); updatePlayBtn(); updateAspect(); updateDuckBtn(); }
 function updateMeta() {
   const p = S.project; if (!p) return;
@@ -72,7 +81,7 @@ function updatePlayBtn() { const b = $('#btnPlay'); b.innerHTML = ''; b.append(i
 function updateAspect() {
   for (const b of $$('#aspectSeg .segb')) b.classList.toggle('on', b.dataset.aspect === S.project.aspect); $('#canvasWrap').classList.toggle('empty', !S.project.clips.length);
   // màn hình khởi đầu: dự án chưa có đoạn nào → hiện ô "Kéo video vào đây", bảng Bắt đầu nhanh, gợi ý trên timeline
-  document.body.classList.toggle('is-empty', !S.project.clips.length);
+  document.body.classList.toggle('is-empty', !S.project.clips.length); document.body.dataset.asp = S.project.aspect.replace(':', 'x');
   const d = { '9:16': [214, 380], '16:9': [400, 225], '1:1': [300, 300] }[S.project.aspect] || [214, 380]; const wd = $('#wlDrop'); if (wd) { wd.style.width = d[0] + 'px'; wd.style.height = d[1] + 'px'; }
 }
 // ô kéo thả ở giữa màn hình khởi đầu + dòng "đã sẵn sàng" (kiểm tra thật: ffmpeg, mô hình giọng nói, thư viện nhạc)
@@ -147,6 +156,8 @@ function wireUi() {
     mb.addEventListener('click', (e) => { e.stopPropagation(); mm.hidden = !mm.hidden; mb.classList.toggle('on', !mm.hidden); });
     mm.addEventListener('click', (e) => { const b = e.target.closest('button[data-go]'); if (!b) return; mm.hidden = true; mb.classList.remove('on'); document.getElementById(b.dataset.go).click(); });
     document.addEventListener('click', () => { mm.hidden = true; mb.classList.remove('on'); }); }
+  // công cụ bên khung xem trước: vạch vị trí, phóng khung, toàn màn
+  wirePvTools();
   // phóng to khung xem trước
   $('#btnMax').onclick = () => toggleMax(); $('#btnMaxClose').onclick = () => toggleMax(false);
   on('cmd', (c) => { if (c === 'duckOn') toggleDuck(true); if (c === 'duckOff') toggleDuck(false); if (c === 'subs') subsDialog(); });
@@ -205,6 +216,7 @@ function onKey(e) {
     case '-': case '_': setZoom(S.project.view.zoom / 1.3); break;
     case 'Escape': if ($('#preview').classList.contains('max')) toggleMax(false); else select([]); break;
     case 'f': case 'F': toggleMax(); break;
+    case 'g': case 'G': setRulersUi(!getRulers()); break;
   }
 }
 

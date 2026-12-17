@@ -12,6 +12,14 @@ const imgCache = new Map();
 let actx = null, master = null, muted = false;
 let waitSince = 0;
 let guides = { x: false, y: false };
+let rulers = false;   // "Vạch vị trí": các đường y chuẩn của phong cách + chip toạ độ
+// vạch chuẩn tính theo khung dọc 1080×1920 (px thiết kế); khung khác thì co theo chiều cao
+export const RULER_LINES = [
+  { y: 325, label: 'Hook 1', color: '#F07A0C' }, { y: 435, label: 'Hook 2', color: '#F07A0C' },
+  { y: 1250, label: 'Đồ hoạ', color: '#58d49a' }, { y: 1370, label: 'Phụ đề', color: '#FFC72C' },
+];
+export const setRulers = (v) => { rulers = !!v; needsDraw = true; };
+export const getRulers = () => rulers;
 
 export function ensureAudio() {
   if (!actx) { actx = new (window.AudioContext || window.webkitAudioContext)(); master = actx.createGain(); master.connect(actx.destination); }
@@ -134,6 +142,30 @@ function rectOf(v, t) {
   return { cx: plan.W / 2 + v.px + st.dx, cy: plan.H / 2 + v.py + st.dy, hw: bw * s / 2, hh: bh * s / 2, rot: v.rot * Math.PI / 180 };
 }
 function toLocal(r, x, y) { const dx = x - r.cx, dy = y - r.cy, c = Math.cos(-r.rot), s = Math.sin(-r.rot); return [dx * c - dy * s, dx * s + dy * c]; }
+function drawRulers(k) {
+  const f = plan.H / 1920; const px = 1 / k;   // 1 px màn hình theo đơn vị thiết kế
+  octx.save(); octx.font = `800 ${12 * px}px "Be Vietnam Pro", sans-serif`; octx.textBaseline = 'middle';
+  // đường giữa khung
+  octx.setLineDash([6 * px, 6 * px]); octx.lineWidth = 1 * px; octx.strokeStyle = 'rgba(255,255,255,.28)';
+  octx.beginPath(); octx.moveTo(plan.W / 2, 0); octx.lineTo(plan.W / 2, plan.H); octx.moveTo(0, plan.H / 2); octx.lineTo(plan.W, plan.H / 2); octx.stroke();
+  for (const L of RULER_LINES) {
+    const y = L.y * f; octx.strokeStyle = L.color; octx.globalAlpha = 1; octx.lineWidth = 2 * px; octx.setLineDash([10 * px, 7 * px]);
+    octx.beginPath(); octx.moveTo(0, y); octx.lineTo(plan.W, y); octx.stroke(); octx.globalAlpha = 1; octx.setLineDash([]);
+    const txt = `${L.label} · y ${L.y}`; const w = octx.measureText(txt).width + 12 * px, h = 17 * px;
+    octx.fillStyle = 'rgba(10,9,8,.82)'; octx.beginPath(); octx.roundRect(6 * px, y - h - 2 * px, w, h, 5 * px); octx.fill();
+    octx.fillStyle = L.color; octx.textAlign = 'left'; octx.fillText(txt, 12 * px, y - h / 2 - 2 * px);
+  }
+  // chip toạ độ của đoạn đang chọn
+  const t = S.playhead; const v = S.selection.length === 1 ? plan.visuals.find(q => q.id === S.selection[0]) : null;
+  if (v && t >= v.vStart && t < v.vEnd) {
+    const r = rectOf(v, t); const dx = Math.round(r.cx - plan.W / 2), dy = Math.round(r.cy / f);
+    const txt = `x ${dx} · y ${dy}`; const w = octx.measureText(txt).width + 14 * px, h = 20 * px;
+    const cxp = clamp(r.cx - w / 2, 4 * px, plan.W - w - 4 * px); const cyp = clamp(r.cy - r.hh - 60 * px, 4 * px, plan.H - h - 4 * px);
+    octx.fillStyle = '#FFC72C'; octx.beginPath(); octx.roundRect(cxp, cyp, w, h, 6 * px); octx.fill();
+    octx.fillStyle = '#241800'; octx.textAlign = 'center'; octx.fillText(txt, cxp + w / 2, cyp + h / 2);
+  }
+  octx.restore();
+}
 function drawOverlay() {
   octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, ovl.width, ovl.height);
   if (!plan) return;
@@ -141,6 +173,7 @@ function drawOverlay() {
   const t = S.playhead;
   if (guides.x) { octx.strokeStyle = '#FFC72C'; octx.lineWidth = 1.5 / k; octx.beginPath(); octx.moveTo(plan.W / 2, 0); octx.lineTo(plan.W / 2, plan.H); octx.stroke(); }
   if (guides.y) { octx.strokeStyle = '#FFC72C'; octx.lineWidth = 1.5 / k; octx.beginPath(); octx.moveTo(0, plan.H / 2); octx.lineTo(plan.W, plan.H / 2); octx.stroke(); }
+  if (rulers) drawRulers(k);
   for (const id of S.selection) {
     const v = plan.visuals.find(x => x.id === id); if (!v || t < v.vStart || t >= v.vEnd) continue;
     const r = rectOf(v, t);
